@@ -500,9 +500,11 @@ latex_column_align_builder <- function(x, width,
 
 replace_makecell_with_newline <- function(kable_input, table_info, column) {
   if (!str_detect(kable_input, "makecell")) return(list(kable_input, table_info))
-  contents_table <- data.frame(sapply(table_info$contents,
-                                      function(x) {str_split(x, " \\& ")[[1]]}),
-                               stringsAsFactors = F)
+  cells <- sapply(table_info$contents,
+                  function(x) {str_split(x, " \\& ")[[1]]})
+  # sapply() drops to a vector for a one-column table
+  if (!is.list(cells)) cells <- rbind(cells)
+  contents_table <- data.frame(cells, stringsAsFactors = F)
   names(contents_table) <- paste0("x", 1:table_info$nrow)
   rows_check_makecell <- str_detect(contents_table[column, ], "makecell")
   if (sum(rows_check_makecell) == 0) return(list(kable_input, table_info))

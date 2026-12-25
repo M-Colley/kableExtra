@@ -96,3 +96,9 @@ test_that("LaTeX image dimensions use a period decimal mark", {
     expect_match(comma, "\\includegraphics[width=0.17in, height=0.2in]{fixture.png}",
                  fixed = TRUE)
 })
+
+test_that("column_spec(width = ) handles linebreak() in a one-column table", {
+  x <- kbl(data.frame(a = linebreak(c("x\ny", "z"))), "latex", escape = FALSE)
+  out <- column_spec(x, 1, width = "3cm")
+  expect_match(as.character(out), "x\\newline y", fixed = TRUE)
+})
